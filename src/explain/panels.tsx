@@ -1,9 +1,23 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { BaseStep, Vars } from '../algorithms/types';
 import { STEP_LABELS, formatVar } from './format';
 
+const ChapinView = lazy(() => import('./ChapinView'));
+
+type CodeView = 'pseudo' | 'chapin';
+const VIEW_KEY = 'traza-vista-codigo';
+
+function initialView(): CodeView {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'chapin' ? 'chapin' : 'pseudo';
+  } catch {
+    return 'pseudo';
+  }
+}
+
 export function PseudocodePanel({ lines, active }: { lines: readonly string[]; active: number }) {
   const ref = useRef<HTMLOListElement>(null);
+  const [view, setView] = useState<CodeView>(initialView);
   useEffect(() => {
     const el = ref.current?.querySelector<HTMLElement>('[aria-current="step"]');
     // Mantener visible la línea activa sin mover toda la página.
@@ -14,26 +28,60 @@ export function PseudocodePanel({ lines, active }: { lines: readonly string[]; a
         box.scrollTop = top - box.clientHeight / 3;
       }
     }
-  }, [active]);
+  }, [active, view]);
+  const choose = (v: CodeView) => {
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      // sin persistencia: no pasa nada
+    }
+  };
   return (
     <section className="panel" aria-labelledby="pseudo-title">
-      <h2 id="pseudo-title" className="panel__title">
-        Pseudocódigo
-      </h2>
-      <ol className="pseudo" ref={ref} tabIndex={0} aria-label="Líneas del pseudocódigo">
-        {lines.map((line, i) => (
-          <li
-            key={i}
-            className={i + 1 === active ? 'pseudo__line is-active' : 'pseudo__line'}
-            aria-current={i + 1 === active ? 'step' : undefined}
+      <div className="panel__head">
+        <h2 id="pseudo-title" className="panel__title">
+          {view === 'pseudo' ? 'Pseudocódigo' : 'Chapín'}
+        </h2>
+        <div className="segmented segmented--sm" role="group" aria-label="Ver el algoritmo como">
+          <button
+            type="button"
+            className={view === 'pseudo' ? 'is-active' : ''}
+            aria-pressed={view === 'pseudo'}
+            onClick={() => choose('pseudo')}
           >
-            <span className="pseudo__num" aria-hidden="true">
-              {i + 1}
-            </span>
-            <code>{line}</code>
-          </li>
-        ))}
-      </ol>
+            Pseudocódigo
+          </button>
+          <button
+            type="button"
+            className={view === 'chapin' ? 'is-active' : ''}
+            aria-pressed={view === 'chapin'}
+            onClick={() => choose('chapin')}
+          >
+            Chapín
+          </button>
+        </div>
+      </div>
+      {view === 'chapin' ? (
+        <Suspense fallback={<p className="muted small">Dibujando…</p>}>
+          <ChapinView lines={lines} active={active} />
+        </Suspense>
+      ) : (
+        <ol className="pseudo" ref={ref} tabIndex={0} aria-label="Líneas del pseudocódigo">
+          {lines.map((line, i) => (
+            <li
+              key={i}
+              className={i + 1 === active ? 'pseudo__line is-active' : 'pseudo__line'}
+              aria-current={i + 1 === active ? 'step' : undefined}
+            >
+              <span className="pseudo__num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <code>{line}</code>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }
