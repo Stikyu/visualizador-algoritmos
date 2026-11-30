@@ -15,9 +15,15 @@ const BASE = `http://localhost:${PORT}/visualizador-algoritmos/`;
 const server = await preview({ preview: { port: PORT, strictPort: true }, logLevel: 'warn' });
 const browser = await chromium.launch();
 
-async function newPage(theme, width = 1360, height = 860) {
+async function newPage(theme, width = 1360, height = 860, storage = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
-  await ctx.addInitScript((t) => localStorage.setItem('traza-tema', t), theme);
+  await ctx.addInitScript(
+    ([t, extra]) => {
+      localStorage.setItem('traza-tema', t);
+      for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);
+    },
+    [theme, storage],
+  );
   const page = await ctx.newPage();
   return { ctx, page };
 }
@@ -31,8 +37,9 @@ async function shot({
   full = false,
   width,
   height,
+  storage,
 }) {
-  const { ctx, page } = await newPage(theme, width, height);
+  const { ctx, page } = await newPage(theme, width, height, storage);
   await page.goto(BASE + hash);
   await page.waitForTimeout(600);
   for (const sel of clicks) {
@@ -107,6 +114,13 @@ try {
     hash: '#/carrera',
     clicks: ['.player__buttons button >> nth=4'],
     full: true,
+  });
+  await shot({ name: 'chapin', hash: '#/chapin' });
+  await shot({
+    name: 'chapin-panel',
+    hash: data,
+    steps: 23,
+    storage: { 'traza-vista-codigo': 'chapin' },
   });
   await shot({
     name: 'movil',

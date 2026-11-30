@@ -253,7 +253,45 @@ lista enlazada reordenaba sus nodos *después* del último paso; la consistencia
 - **Tema:** variables CSS en `:root` y `[data-theme='dark']`; un script en `index.html` aplica el
   tema antes del primer render para evitar el destello.
 
-## 11. Decisiones y alternativas descartadas
+## 11. Código → Chapín
+
+El conversor reusa la misma idea de separar *qué es* de *cómo se dibuja*:
+
+```
+código ──▶ parser del lenguaje ──▶ Program (árbol de bloques) ──▶ layout ──▶ SVG / PNG
+```
+
+- **Modelo** (`src/chapin/model.ts`): cinco tipos de bloque, que son los de Nassi-Shneiderman:
+  acción, si/si no, según, repetición con la condición arriba (mientras/para) y con la condición
+  abajo (repetir/do-while). Cada bloque guarda la **línea del código** de donde salió. Con eso
+  funcionan el resaltado cruzado del conversor y el del paso activo en el panel de cada algoritmo.
+- **Parsers escritos a mano**, sin dependencias:
+  - `parseBraces.ts` cubre C, C++, Java y JavaScript, porque comparten la estructura de control.
+    Un tokenizador y un descenso recursivo que reconoce funciones, clases, `if/else`, bucles,
+    `switch` y `return`. Las expresiones son texto opaco: se reconstruyen desde los tokens
+    respetando los espacios originales, así el diagrama muestra el código tal cual. En
+    JavaScript se aproxima la inserción automática de `;`.
+  - `parsePython.ts` arma líneas lógicas (une paréntesis abiertos y `\`, saca comentarios y
+    docstrings) y reconoce los bloques por sangría.
+  - `parsePseudo.ts` acepta dos estilos: por sangría (el de la app) y con marcadores de cierre
+    (`FinSi`, estilo PSeInt). Si aparece algún marcador, se ignora la sangría. Los cuerpos en la
+    misma línea (`si x: retornar`) se parsean con un sub-parser de una sola línea.
+- **Diagramación** (`layout.ts`) en TypeScript puro: calcula un ancho preferido y uno mínimo para
+  cada bloque y reparte el espacio entre las columnas del `si` y del `según`. El alto del
+  triángulo del `si` se elige para que la condición entre entre las dos diagonales. Como el texto
+  va en fuente monoespaciada (sin ligaduras), el ancho de una línea es
+  `caracteres × ancho de carácter` y no hace falta medir nada en el navegador.
+- **Dibujo**: el componente React pinta las primitivas en SVG. La exportación arma un SVG
+  autocontenido desde el mismo layout, con la fuente incrustada, y lo rasteriza en un canvas para
+  el PNG.
+- **Avisos en vez de errores**: lo que no tiene forma estructurada (`break`, `goto`, `try/catch`,
+  lambdas, casos sin `break`) se dibuja igual y se informa con su línea.
+
+> **En una frase:** "Los parsers producen un árbol de bloques con la línea de origen de cada uno,
+> y un motor de diagramación puro lo convierte en primitivas; por eso el mismo diagrama sirve para
+> pantalla, exportación y resaltado sincronizado con la traza."
+
+## 12. Decisiones y alternativas descartadas
 
 | Decisión | Alternativa | Por qué |
 |---|---|---|
@@ -265,8 +303,11 @@ lista enlazada reordenaba sus nodos *después* del último paso; la consistencia
 | TypeScript 6.0 | TypeScript 7 (compilador nativo) | `typescript-eslint` todavía no soporta TS 7. |
 | Hash con `k mod m` y m primo | Funciones de hash más complejas | Es la que se enseña y deja ver las colisiones. |
 | Lomuto para quick sort | Hoare | Más fácil de seguir paso a paso; la elección de pivote se configura aparte. |
+| Parsers de Chapín escritos a mano | tree-sitter u otro parser real | Sólo hace falta la estructura de control; un parser completo pesaría cientos de kB (WASM) y fallaría con código incompleto, que es lo normal mientras se escribe. |
+| Diagrama en SVG con layout propio | HTML + CSS | El layout propio da exactamente el mismo dibujo en pantalla y en la imagen exportada, y se puede testear sin navegador. |
+| Texto de las cajas tal cual el código | Traducirlo a notación de pseudocódigo | Decisión de producto: quien está aprendiendo reconoce su propio código dentro del diagrama. |
 
-## 12. Preguntas típicas y cómo responderlas
+## 13. Preguntas típicas y cómo responderlas
 
 **¿Cómo hacés para ir hacia atrás en un algoritmo?**
 No lo "deshago": tengo la traza completa y un reductor puro. Para mostrar el paso p reconstruyo el

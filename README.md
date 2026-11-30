@@ -25,6 +25,8 @@ comparaciones, intercambios y accesos.
 | **Kruskal** mostrando el union-find (modo oscuro) | **Distancia de edición**: la tabla se llena celda por celda |
 | ![Fibonacci](docs/img/fibonacci.png) | ![Carrera](docs/img/carrera.png) |
 | **Árbol de llamadas** de Fibonacci | **Modo carrera** entre ordenamientos |
+| ![Conversor de código a Chapín](docs/img/chapin.png) | ![Quick sort con la vista Chapín](docs/img/chapin-panel.png) |
+| **Código → Chapín**: pegá código y miralo como diagrama | **Vista Chapín** de cada algoritmo, con el bloque activo resaltado |
 
 <details>
 <summary>Más: laberintos y vista móvil</summary>
@@ -39,7 +41,8 @@ comparaciones, intercambios y accesos.
 
 Funcionalidades comunes a todos los algoritmos:
 
-- Panel de **pseudocódigo** con la línea actual resaltada.
+- Panel de **pseudocódigo** con la línea actual resaltada, que también se puede ver como
+  **diagrama de Chapín** (Nassi-Shneiderman) con el bloque activo resaltado.
 - Panel **"Qué está pasando"** con la explicación del paso.
 - Panel de **variables** (i, j, pivote, distancias, cola, pila…), con los cambios resaltados.
 - **Contadores** derivados de la traza (comparaciones, intercambios, escrituras, accesos, relajaciones…).
@@ -52,6 +55,21 @@ Funcionalidades comunes a todos los algoritmos:
   conviene usarlo, cuándo no, y comparación con los de su familia.
 - Modo claro/oscuro, diseño responsive, accesible por teclado, colores aptos para daltonismo
   (paleta Okabe-Ito + marcas de forma ● ⇄ ✎ ▲ ★), respeta "reducir movimiento".
+
+### Código → Chapín
+
+Una página para pasar código a diagrama de Chapín (Nassi-Shneiderman), pensada para quienes
+todavía no leen bien los diagramas:
+
+- Acepta **C / C++, Java, JavaScript, Python y pseudocódigo en español** (por sangría, como el de
+  la app, o con `FinSi` / `FinMientras` al estilo PSeInt). El lenguaje se detecta solo.
+- El texto de cada caja queda **tal cual está en el código**.
+- **Resaltado cruzado**: el mouse sobre una línea marca su caja y al revés; clic en una caja
+  selecciona su línea.
+- **Avisos** para lo que no tiene forma estructurada en Chapín (`break`, `goto`, `try/catch`,
+  lambdas, casos de `switch` sin `break`).
+- Descarga en **PNG o SVG**, ejemplos cargados y una guía de **cómo leer cada bloque**, con su
+  equivalente en C y en Python.
 
 ### Algoritmos y estructuras, por etapa
 
@@ -80,6 +98,9 @@ Funcionalidades comunes a todos los algoritmos:
   - [x] Modo práctica: predecir qué se intercambia (o dónde se escribe) antes de cada paso
   - [x] Ficha por algoritmo con complejidad, cuándo usarlo y comparación
   - [x] Estado compartible por link, modo claro/oscuro, responsive y accesibilidad básica (0 violaciones WCAG 2 A/AA según axe-core en las páginas principales)
+- [x] **Etapa 7 – Chapín**
+  - [x] Conversor de código (C/C++, Java, JavaScript, Python, pseudocódigo) a diagrama de Nassi-Shneiderman, con exportación a PNG/SVG
+  - [x] Vista Chapín del pseudocódigo de cada algoritmo, sincronizada con la animación
 
 ## Stack
 
@@ -116,7 +137,8 @@ src/
   structures/   estructuras de datos como valores inmutables + operaciones generadoras
   player/       Timeline (estado en cualquier posición) y el hook del reproductor
   renderers/    vistas: barras, árbol, lista, grafo, grilla (canvas), tabla de PD…
-  explain/      paneles de pseudocódigo, explicación y variables
+  explain/      paneles de pseudocódigo (y su vista Chapín), explicación y variables
+  chapin/       pasaje de código a Chapín: parsers por lenguaje, modelo de bloques y diagramación
   ui/           layout, páginas, router por hash, tema, entradas
 tests/          tests de Vitest (algoritmos, estructuras, consistencia de trazas)
 docs/           arquitectura y capturas
@@ -202,7 +224,7 @@ necesita una vista nueva, se agrega un renderer en `src/renderers/` que reciba e
 
 ## Tests
 
-`npm test` corre 106 tests, entre ellos:
+`npm test` corre 213 tests, entre ellos:
 
 - Cada ordenamiento contra `Array.prototype.sort` con más de 300 arreglos aleatorios (vacíos, de un
   elemento, con repetidos y negativos), con todas sus variantes de opciones; estabilidad en los que
@@ -216,6 +238,10 @@ necesita una vista nueva, se agrega un renderer en `src/renderers/` que reciba e
   independiente; A* con el mismo costo que Dijkstra explorando a lo sumo lo mismo.
 - Recursión y PD: fórmulas cerradas (llamadas de Fibonacci, 2ⁿ − 1 movimientos de Hanoi, cantidad de
   soluciones de N reinas) y comparación contra fuerza bruta (mochila, LCS, Levenshtein, monedas).
+- Chapín: el árbol de bloques de cada parser (C, Java, JavaScript, Python y pseudocódigo en sus
+  dos estilos), los avisos y la detección de lenguaje; además, que **cada línea del pseudocódigo de
+  todos los algoritmos y estructuras** quede en algún bloque del diagrama (si no, el resaltado del
+  paso activo fallaría).
 
 ## Limitaciones conocidas
 
@@ -223,6 +249,9 @@ necesita una vista nueva, se agrega un renderer en `src/renderers/` que reciba e
   (arreglos de hasta 120 elementos, grafos de hasta 40 nodos, Fibonacci sin memo hasta n = 10).
 - Los "pasos" del modo carrera son operaciones elementales, no tiempo real de ejecución.
 - La interfaz está sólo en español.
+- El conversor a Chapín no es un compilador: reconoce la estructura de control y trata las
+  expresiones como texto. Código con sintaxis muy rara puede quedar mal dibujado (en ese caso
+  aparece un aviso en lugar de un error).
 
 ## Contribuir
 

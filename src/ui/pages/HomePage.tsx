@@ -89,6 +89,14 @@ export function HomePage() {
           <b>BFS vs Dijkstra vs A*</b>
           <span>Dibujá un laberinto con barro y mirá cuántas celdas explora cada uno.</span>
         </a>
+        <a className="feature" href={href(['chapin'])}>
+          <span className="feature__k mono">pasá</span>
+          <b>Código → Chapín</b>
+          <span>
+            Pegá tu código en C, Java, JavaScript, Python o pseudocódigo y miralo como diagrama de
+            Chapín.
+          </span>
+        </a>
         <a className="feature" href={href(['recursion', 'fibonacci'])}>
           <span className="feature__k mono">entendé</span>
           <b>Memoización</b>

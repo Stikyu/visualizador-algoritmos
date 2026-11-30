@@ -26,6 +26,9 @@ const RecursionPage = lazy(() =>
 const DPPage = lazy(() => import('./pages/ProblemPages').then((m) => ({ default: m.DPPage })));
 const RacePage = lazy(() => import('./pages/RacePage').then((m) => ({ default: m.RacePage })));
 const InfoPage = lazy(() => import('./pages/InfoPage').then((m) => ({ default: m.InfoPage })));
+const ChapinPage = lazy(() =>
+  import('./pages/ChapinPage').then((m) => ({ default: m.ChapinPage })),
+);
 
 export const REPO_URL = 'https://github.com/Stikyu/visualizador-algoritmos';
 
@@ -50,6 +53,8 @@ function renderPage(route: Route) {
       return <DPPage route={route} />;
     case 'carrera':
       return <RacePage route={route} />;
+    case 'chapin':
+      return <ChapinPage route={route} />;
     case 'info':
       return <InfoPage id={route.path[1] ?? ''} />;
     default:
@@ -117,6 +122,13 @@ export function App() {
             aria-current={section === 'carrera' ? 'page' : undefined}
           >
             Carrera
+          </a>
+          <a
+            href={href(['chapin'])}
+            className={section === 'chapin' ? 'is-active' : ''}
+            aria-current={section === 'chapin' ? 'page' : undefined}
+          >
+            Chapín
           </a>
         </nav>
         <div className="topbar__actions">

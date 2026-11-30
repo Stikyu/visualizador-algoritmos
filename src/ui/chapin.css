@@ -1,0 +1,294 @@
+/* ==========================================================================
+   Chapín (Nassi-Shneiderman): diagrama, conversor y pestaña del panel.
+   ========================================================================== */
+
+/* ---------- diagrama ---------- */
+/* El código se muestra TAL CUAL: sin ligaduras (JetBrains Mono dibujaría != como ≠). */
+.ns-text,
+.code-editor,
+.chapin-ref__code code {
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0,
+    'zero' 0;
+}
+.chapin {
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+.chapin__svg {
+  display: block;
+}
+.ns-bg {
+  fill: var(--surface);
+}
+.ns-title {
+  fill: var(--surface-2);
+}
+.ns-stroke {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+line.ns-stroke {
+  /* las diagonales del "si" se ven mejor con antialiasing */
+  shape-rendering: geometricPrecision;
+}
+.ns-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--ink);
+  white-space: pre;
+}
+.ns-text--title {
+  font-weight: 600;
+}
+.ns-text--small {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+.ns-text--muted {
+  fill: var(--ink-2);
+}
+.ns-zone {
+  fill: transparent;
+  transition: fill 0.12s;
+}
+.ns-zone.is-interactive {
+  cursor: pointer;
+}
+.ns-zone.is-interactive:hover,
+.ns-zone.is-hover {
+  fill: color-mix(in srgb, var(--c-sky) 32%, transparent);
+}
+.ns-zone.is-active {
+  fill: var(--highlight);
+}
+:root[data-theme='dark'] .ns-zone.is-active {
+  fill: color-mix(in srgb, var(--highlight) 30%, transparent);
+}
+:root[data-theme='dark'] .ns-zone.is-interactive:hover,
+:root[data-theme='dark'] .ns-zone.is-hover {
+  fill: color-mix(in srgb, var(--c-sky) 22%, transparent);
+}
+
+/* En el panel lateral de cada algoritmo */
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.panel__head .panel__title {
+  margin: 0;
+}
+.segmented--sm button {
+  padding: 2px 9px;
+  font-size: 0.76rem;
+}
+.chapin--panel {
+  max-height: 420px;
+}
+.chapin-open {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+
+/* ---------- conversor ---------- */
+.chapin-page__toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chapin-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+  align-items: start;
+}
+.chapin-page__code,
+.chapin-page__diagram {
+  min-width: 0;
+}
+.chapin--page {
+  max-height: 78vh;
+}
+.chapin-page__empty {
+  padding: 32px 0;
+  text-align: center;
+}
+.chapin-page__hint {
+  margin: 8px 0 0;
+}
+
+/* Editor: textarea transparente sobre una capa con las marcas de línea. */
+.code-editor {
+  --ce-line: 21px;
+  --ce-pad: 10px;
+  display: flex;
+  max-height: 62vh;
+  min-height: 280px;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: var(--ce-line);
+}
+.code-editor:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.code-editor__gutter {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: var(--ce-pad) 8px;
+  min-width: 3.2em;
+  height: max-content;
+  min-height: 100%;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border-right: 1px solid var(--line);
+  user-select: none;
+}
+.code-editor__gutter span {
+  height: var(--ce-line);
+}
+.code-editor__gutter .has-warning {
+  color: var(--c-swap);
+  font-weight: 600;
+}
+.code-editor__body {
+  position: relative;
+  flex: 1 0 auto;
+}
+.code-editor__marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.code-editor__mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--ce-line);
+}
+.code-editor__mark--warn {
+  background: color-mix(in srgb, var(--c-swap) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--c-swap);
+}
+.code-editor__mark--hl {
+  background: color-mix(in srgb, var(--c-sky) 32%, transparent);
+}
+.code-editor__input {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: var(--ce-pad) 10px;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  line-height: inherit;
+  tab-size: 4;
+}
+
+.chapin-warnings {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--c-swap);
+  background: color-mix(in srgb, var(--c-swap) 8%, var(--surface));
+  font-size: 0.9rem;
+}
+.chapin-warnings__title {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+.chapin-warnings ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.chapin-warnings li + li {
+  margin-top: 4px;
+}
+.chapin-warnings__line {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- referencia "cómo leer un Chapín" ---------- */
+.chapin-ref {
+  margin-top: 40px;
+}
+.chapin-ref__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.chapin-ref__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.chapin-ref__card h3 {
+  font-size: 1.1rem;
+}
+.chapin-ref__card p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+}
+.chapin-ref__code {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+  margin: auto 0 0;
+  font-size: 0.82rem;
+}
+.chapin-ref__code dt {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+}
+.chapin-ref__code dd {
+  margin: 0;
+}
+
+@media (max-width: 1020px) {
+  .chapin-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chapin--page {
+    max-height: none;
+  }
+}
